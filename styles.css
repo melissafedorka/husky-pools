@@ -223,10 +223,10 @@ h3 { font-size: 1.4rem; color: var(--navy); }
 .section__sub { color: var(--muted); font-size: 1.1rem; margin: 0; }
 
 /* ---------- Service cards ---------- */
-.services { display: grid; grid-template-columns: repeat(auto-fill, minmax(290px, 1fr)); gap: 28px; }
+.services { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 26px; }
 .card {
   all: unset; box-sizing: border-box; cursor: pointer; display: block;
-  perspective: 1200px; height: 300px; font-family: var(--font-body);
+  perspective: 1200px; height: 290px; font-family: var(--font-body);
 }
 .card:focus-visible .card__inner { outline: 4px solid var(--orange); outline-offset: 4px; }
 .card__inner {
@@ -247,6 +247,9 @@ h3 { font-size: 1.4rem; color: var(--navy); }
   background: linear-gradient(150deg, var(--blue) 0%, var(--blue-deep) 100%);
 }
 .card__back h3 { color: var(--yellow); }
+.card__back p { margin: 0; font-weight: 700; font-size: 1.05rem; line-height: 1.5; }
+.card__paw { position: absolute; right: 18px; bottom: 16px; width: 38px; height: 38px; fill: rgba(255,255,255,0.25); transform: rotate(-20deg); }
+.card__front, .card__back { padding: 26px; }
 .card__back ul { list-style: none; padding: 0; margin: 0; display: grid; gap: 10px; font-weight: 700; }
 .card__back li { display: flex; gap: 10px; align-items: flex-start; }
 .card__back li::before { content: "✓"; flex: none; width: 22px; height: 22px; border-radius: 50%; background: var(--yellow); color: var(--brown); display: grid; place-items: center; font-size: 0.8rem; font-weight: 900; }
@@ -502,6 +505,142 @@ h3 { font-size: 1.4rem; color: var(--navy); }
   .hero__lead { margin-inline: auto; }
   .hero__ctas, .hero__hint { justify-content: center; }
 }
+
+/* =========================================================
+   HUSKIES
+   ========================================================= */
+.husky { width: 100%; height: auto; display: block; overflow: visible; }
+.husky :is(path, circle, ellipse):not(.ns) { stroke: var(--brown); stroke-width: 5; stroke-linecap: round; stroke-linejoin: round; }
+.husky .brows, .husky .eyes-closed, .husky .m-meh, .husky .m-sick { display: none; }
+.husky.mood-meh .m-happy, .husky.mood-sick .m-happy, .husky.mood-howl .m-happy, .husky.mood-howl .eyes { display: none; }
+.husky.mood-meh .m-meh, .husky.mood-meh .brows,
+.husky.mood-sick .m-sick, .husky.mood-sick .brows,
+.husky.mood-howl .m-sick, .husky.mood-howl .eyes-closed { display: inline; }
+.husky.mood-sick .head, .husky.mood-sick .ear path:first-child, .husky.mood-sick .cheek-fur { fill: #7f9a4c; transition: fill .4s; }
+.husky.mood-sick .mask { fill: #e4efc6; }
+.husky.mood-sick .blush { fill: #8fcf5a; }
+.husky .pupils { transition: transform .12s ease-out; }
+.husky .eyes { transform-origin: 100px 114px; animation: blink 5s infinite; }
+@keyframes blink { 0%, 93%, 100% { transform: scaleY(1); } 96% { transform: scaleY(0.1); } }
+.husky .ear--l { transform-origin: 62px 92px; }
+.husky .ear--r { transform-origin: 138px 92px; }
+@keyframes twitchL { 30% { transform: rotate(-14deg); } 60% { transform: rotate(4deg); } }
+@keyframes twitchR { 30% { transform: rotate(14deg); } 60% { transform: rotate(-4deg); } }
+
+/* Speech bubble */
+.say {
+  position: absolute; top: -4%; right: -2%; z-index: 6; pointer-events: none; white-space: nowrap;
+  background: #fff; color: var(--orange); font-family: var(--font-display); font-size: clamp(1.1rem, 2.4vw, 1.6rem);
+  padding: 6px 16px; border-radius: 18px; border: 3px solid var(--brown); box-shadow: 0 4px 0 var(--brown);
+  opacity: 0; transform: scale(0.3) rotate(-10deg); transform-origin: bottom left;
+  transition: opacity .25s, transform .4s var(--ease-bounce);
+}
+.say::after {
+  content: ""; position: absolute; left: 18px; bottom: -11px; width: 16px; height: 16px; background: #fff;
+  border-right: 3px solid var(--brown); border-bottom: 3px solid var(--brown); transform: rotate(45deg);
+}
+.say.is-on { opacity: 1; transform: scale(1) rotate(-6deg); }
+.hero__logo .say { top: -2%; right: auto; left: -6%; }
+
+/* ---------- Swimming pup (hero) ---------- */
+.swimmer { position: absolute; left: 0; top: 0; z-index: 1; width: clamp(80px, 9vw, 120px); pointer-events: none; will-change: transform; }
+.swimmer__bob { position: relative; z-index: 1; animation: swimBob 1.8s ease-in-out infinite; filter: drop-shadow(0 6px 6px rgba(0, 40, 90, 0.25)); }
+@keyframes swimBob { 0%, 100% { transform: translateY(0) rotate(-2deg); } 50% { transform: translateY(5px) rotate(2deg); } }
+.swimmer__waterline {
+  position: absolute; z-index: 2; left: -25%; right: -25%; top: 80%; height: 34%;
+  border-radius: 50%;
+  background:
+    radial-gradient(ellipse 50% 22% at 50% 18%, rgba(255, 255, 255, 0.75), rgba(255, 255, 255, 0) 100%),
+    radial-gradient(ellipse 50% 50% at 50% 50%, rgba(70, 185, 245, 0.95) 40%, rgba(40, 160, 235, 0) 100%);
+  animation: swimBob 1.8s ease-in-out infinite reverse;
+}
+.swimmer__paw {
+  position: absolute; z-index: 3; top: 80%; width: 24%; height: 15%;
+  background: #fffaf2; border: 3px solid var(--brown); border-radius: 50% 50% 45% 45%;
+  transition: opacity .3s; opacity: 0;
+}
+.swimmer__paw--l { left: 4%; }
+.swimmer__paw--r { right: 4%; }
+.swimmer.is-paddling .swimmer__paw { opacity: 1; animation: paddle .45s ease-in-out infinite alternate; }
+.swimmer.is-paddling .swimmer__paw--r { animation-delay: -.225s; }
+@keyframes paddle { from { transform: translateY(4px) rotate(-12deg); } to { transform: translateY(-6px) rotate(12deg); } }
+
+/* ---------- Why Huskies ---------- */
+.husky-way { overflow: hidden; }
+.husky-way__grid { display: grid; grid-template-columns: 0.9fr 1.1fr; gap: clamp(30px, 6vw, 80px); align-items: center; position: relative; }
+.husky-way__sub { margin: 0; }
+.bigpup-wrap { text-align: center; }
+.bigpup {
+  all: unset; box-sizing: border-box; cursor: pointer; position: relative; display: block;
+  width: min(380px, 78vw); aspect-ratio: 1; margin: 30px auto 0; border-radius: 50%;
+  background: radial-gradient(circle closest-side, #fff 76%, var(--blue) 77%, var(--blue) 99%, transparent 100%);
+}
+.bigpup:focus-visible { outline: 4px solid var(--orange); outline-offset: 6px; }
+.bigpup__head { position: absolute; inset: -6% 9% 8%; transition: transform .5s var(--ease-bounce); transform-origin: 50% 80%; }
+.bigpup:hover .bigpup__head { transform: rotate(-5deg) scale(1.03); }
+.bigpup:hover .ear--l { animation: twitchL .6s ease; }
+.bigpup:hover .ear--r { animation: twitchR .6s ease .1s; }
+.bigpup.is-howling .bigpup__head { transform: rotate(-14deg) translateY(-10px) scale(1.04); }
+.bigpup .say { top: 0; right: -6%; }
+.bigpup__hint { font-weight: 800; color: var(--muted); margin-top: 16px; }
+.traits { list-style: none; padding: 0; margin: 34px 0 0; display: grid; gap: 24px; }
+.trait { display: flex; gap: 18px; align-items: flex-start; }
+.trait h3 { margin: 0 0 4px; font-size: 1.35rem; }
+.trait p { margin: 0; color: var(--muted); }
+.trait__icon {
+  flex: none; width: 58px; height: 58px; border-radius: 18px; display: grid; place-items: center;
+  background: var(--yellow); border: 3px solid var(--brown); box-shadow: 0 4px 0 var(--brown);
+  transition: transform .4s var(--ease-bounce);
+}
+.trait__icon svg { width: 30px; height: 30px; fill: var(--brown); }
+.trait:nth-child(even) .trait__icon { background: var(--blue); }
+.trait:nth-child(even) .trait__icon svg { fill: #fff; }
+.trait:hover .trait__icon { transform: rotate(-14deg) scale(1.12); }
+.paw-walk { position: absolute; inset: 0; pointer-events: none; }
+.paw-walk svg { position: absolute; width: 26px; height: 26px; fill: var(--blue); opacity: 0; animation: pawStep 6s infinite; }
+@keyframes pawStep { 0% { opacity: 0; } 3% { opacity: 0.22; } 45% { opacity: 0.22; } 60%, 100% { opacity: 0; } }
+@media (max-width: 860px) {
+  .husky-way__grid { grid-template-columns: 1fr; }
+  .bigpup { width: min(280px, 70vw); }
+}
+
+/* ---------- Lab pup ---------- */
+.lab__pup {
+  position: absolute; left: 12%; top: 26%; width: 26%; z-index: 1;
+  -webkit-mask-image: linear-gradient(#000 74%, transparent 90%); mask-image: linear-gradient(#000 74%, transparent 90%);
+  animation: floatie 8s ease-in-out infinite reverse;
+}
+.lab__pup.is-cheering { animation: cheer .9s var(--ease-bounce), floatie 8s ease-in-out .9s infinite reverse; }
+@keyframes cheer { 30% { transform: translateY(-30%) rotate(-10deg); } 60% { transform: translateY(-10%) rotate(10deg); } }
+.lab__face { width: 58px; height: 58px; flex: none; display: block; }
+
+/* ---------- Helper pup ---------- */
+.helper { position: fixed; right: clamp(10px, 3vw, 28px); bottom: 0; z-index: 40; width: clamp(78px, 9vw, 110px); height: 0; text-decoration: none; }
+.helper__pup {
+  position: absolute; left: 0; right: 0; bottom: -36%; display: block;
+  transform: translateY(110%); transition: transform .6s var(--ease-bounce);
+  filter: drop-shadow(0 -4px 10px rgba(11,37,69,0.25));
+}
+.helper.is-on .helper__pup { transform: translateY(55%); }
+.helper.is-on:hover .helper__pup, .helper.is-on:focus-visible .helper__pup { transform: translateY(35%) rotate(-6deg); }
+.helper:hover .ear--l { animation: twitchL .6s ease; }
+.helper__bubble {
+  position: absolute; right: 85%; bottom: 52px; white-space: nowrap; pointer-events: none;
+  background: #fff; color: var(--navy); font-weight: 800; padding: 8px 14px; border-radius: 16px;
+  border: 3px solid var(--brown); box-shadow: 0 4px 0 var(--brown);
+  opacity: 0; transform: translateY(10px) scale(0.8); transform-origin: bottom right; transition: opacity .25s, transform .35s var(--ease-bounce);
+}
+.helper__bubble b { color: var(--orange); font-family: var(--font-display); font-weight: 400; }
+.helper.is-on.is-talking .helper__bubble, .helper.is-on:hover .helper__bubble, .helper.is-on:focus-visible .helper__bubble { opacity: 1; transform: none; }
+
+/* ---------- Scroll progress ---------- */
+.progress { position: fixed; top: 0; left: 0; right: 0; height: 5px; z-index: 60; pointer-events: none; }
+.progress__bar { position: relative; height: 100%; width: 0; background: linear-gradient(90deg, var(--yellow), var(--orange)); border-radius: 0 4px 4px 0; }
+.progress__paw { position: absolute; right: -8px; top: -5px; width: 15px; height: 15px; fill: var(--orange); transform: rotate(90deg); }
+
+/* ---------- Paw trail ---------- */
+.trail-paw { position: fixed; width: 18px; height: 18px; fill: var(--blue); pointer-events: none; z-index: 30; animation: pawFade 1.4s ease-out forwards; }
+@keyframes pawFade { 0% { opacity: 0; scale: 0.4; } 12% { opacity: 0.45; scale: 1; } 100% { opacity: 0; scale: 1; } }
 
 /* ---------- Reduced motion ---------- */
 @media (prefers-reduced-motion: reduce) {

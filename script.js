@@ -5,6 +5,10 @@
   const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   const $ = (s, el = document) => el.querySelector(s);
   const $$ = (s, el = document) => [...el.querySelectorAll(s)];
+  const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+
+  // Draw all the cartoon huskies (see husky.js)
+  Husky.mount();
 
   /* ---------- Nav ---------- */
   const nav = $("#nav");
@@ -131,14 +135,55 @@
   let heroVisible = true;
   new IntersectionObserver(([e]) => { heroVisible = e.isIntersecting; }).observe(canvas);
 
-  function loop() {
+  function loop(now) {
     if (heroVisible && !document.hidden) {
       t++;
       if (!reduceMotion && Math.random() < 0.04) drop(Math.random() * W, Math.random() * H, 3, 80);
+      updateSwimmer(now || 0);
       stepWater();
       renderWater();
     }
     requestAnimationFrame(loop);
+  }
+
+  /* ---------- Swimming husky in the hero ---------- */
+  const swimmer = $("#swimmer");
+  const sw = { x: 0, y: 0, vx: 0, vy: 0, tx: 0, ty: 0, chaseUntil: 0, nextWander: 0 };
+  function placeSwimmer() {
+    const w = canvas.clientWidth, h = canvas.clientHeight;
+    sw.x = sw.tx = w * (w < 900 ? 0.5 : 0.3);
+    sw.y = sw.ty = h * 0.8;
+    drawSwimmer();
+  }
+  function drawSwimmer() {
+    swimmer.style.transform = `translate(${sw.x}px, ${sw.y}px) translate(-50%, -60%) rotate(${clamp(sw.vx * 5, -18, 18)}deg)`;
+  }
+  function setSwimTarget(e) {
+    const r = canvas.getBoundingClientRect();
+    sw.tx = e.clientX - r.left;
+    sw.ty = clamp(e.clientY - r.top, 110, r.height - 70);
+    sw.chaseUntil = performance.now() + 2500;
+  }
+  function updateSwimmer(now) {
+    const w = canvas.clientWidth, h = canvas.clientHeight;
+    // Wander around on its own when nobody's playing
+    if (now > sw.chaseUntil && now > sw.nextWander) {
+      sw.tx = w * (0.08 + Math.random() * 0.84);
+      sw.ty = h * (0.55 + Math.random() * 0.32);
+      sw.nextWander = now + 3500 + Math.random() * 3500;
+    }
+    const chasing = now < sw.chaseUntil;
+    const accel = chasing ? 0.0018 : 0.0006;
+    sw.vx = (sw.vx + (sw.tx - sw.x) * accel) * 0.94;
+    sw.vy = (sw.vy + (sw.ty - sw.y) * accel) * 0.94;
+    const speed = Math.hypot(sw.vx, sw.vy);
+    const max = chasing ? 5 : 2.2;
+    if (speed > max) { sw.vx *= max / speed; sw.vy *= max / speed; }
+    sw.x += sw.vx; sw.y += sw.vy;
+    drawSwimmer();
+    swimmer.classList.toggle("is-paddling", speed > 0.35);
+    // Leave a wake in the water simulation
+    if (t % 5 === 0) drop((sw.x / w) * W, ((sw.y + 30) / h) * H, 3, 14 + speed * 10);
   }
 
   function toSim(e) {
@@ -153,15 +198,21 @@
     lastMove = now;
     const [x, y] = toSim(e);
     drop(x, y, 3, 40);
+    setSwimTarget(e);
   });
   hero.addEventListener("pointerdown", e => {
     const [x, y] = toSim(e);
     drop(x, y, 7, 260);
+    setSwimTarget(e);
   });
 
   resizeWater();
-  window.addEventListener("resize", () => { clearTimeout(resizeWater._t); resizeWater._t = setTimeout(resizeWater, 150); });
-  if (reduceMotion) renderWater(); else loop();
+  placeSwimmer();
+  window.addEventListener("resize", () => {
+    clearTimeout(resizeWater._t);
+    resizeWater._t = setTimeout(() => { resizeWater(); placeSwimmer(); }, 150);
+  });
+  if (reduceMotion) renderWater(); else requestAnimationFrame(loop);
 
   /* ---------- Bubbles ---------- */
   const bubbleBox = $("#bubbles");
@@ -269,6 +320,7 @@
   const ph = $("#ph"), cl = $("#cl"), wk = $("#wk");
   const water = $("#labWater"), algaeBox = $("#labAlgae");
   const status = $("#labStatus"), face = $("#labFace"), title = $("#labTitle"), msg = $("#labMsg");
+  const labPup = $("#labPup");
 
   // Scatter algae blobs + leaves once; their opacity is driven by the sliders
   const algae = [], leaves = [];
@@ -286,7 +338,6 @@
     algaeBox.appendChild(l); leaves.push(l);
   }
 
-  const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
   let lastMood = "";
 
   function setFill(input) {
@@ -313,19 +364,22 @@
     algae.forEach((a, i) => { a.style.opacity = clamp(green * 1.4 - i / algae.length * 0.6, 0, 1); });
     leaves.forEach((l, i) => { l.style.opacity = K > i * 0.6 ? 1 : 0; });
 
-    let mood, head, text, cls = "";
-    if (green > 0.55) { mood = "🤢"; head = "Swamp alert!"; text = "That's an algae party. Time for a Green-to-Clean."; cls = "bad"; }
-    else if (C > 4.5) { mood = "😵"; head = "Too much chlorine!"; text = "Itchy skin and a strong smell. Ease off the shock."; cls = "bad"; }
-    else if (P < 7.0) { mood = "😖"; head = "Too acidic"; text = "Stinging eyes and corroded equipment. pH needs a boost."; cls = "warn"; }
-    else if (P > 7.8) { mood = "😕"; head = "pH too high"; text = "Cloudy water and scale build-up. Chlorine stops working well."; cls = "warn"; }
-    else if (C < 1) { mood = "😬"; head = "Low chlorine"; text = "Algae is about to move in. Top it off soon."; cls = "warn"; }
-    else if (K >= 2) { mood = "🙄"; head = "Needs a scrub"; text = "Chemistry's okay, but the leaves and grime are piling up."; cls = "warn"; }
-    else { mood = "😊"; head = "Perfect!"; text = "Clear, comfy and ready to swim."; }
+    let head, text, cls = "";
+    if (green > 0.55) { head = "Swamp alert!"; text = "That's an algae party. Time for a Green to Clean."; cls = "bad"; }
+    else if (C > 4.5) { head = "Too much chlorine!"; text = "Itchy skin and a strong smell. Ease off the shock."; cls = "bad"; }
+    else if (P < 7.0) { head = "Too acidic"; text = "Stinging eyes and corroded equipment. pH needs a boost."; cls = "warn"; }
+    else if (P > 7.8) { head = "pH too high"; text = "Cloudy water and scale build-up. Chlorine stops working well."; cls = "warn"; }
+    else if (C < 1) { head = "Low chlorine"; text = "Algae is about to move in. Top it off soon."; cls = "warn"; }
+    else if (K >= 2) { head = "Needs a scrub"; text = "Chemistry's okay, but the leaves and grime are piling up."; cls = "warn"; }
+    else { head = "Perfect!"; text = "Clear, comfy and ready to swim."; }
 
+    // The lab pup's face shows how it feels about the water
+    const mood = cls === "bad" ? "sick" : cls === "warn" ? "meh" : "happy";
     status.className = "lab__status " + cls;
     title.textContent = head; msg.textContent = text;
     if (mood !== lastMood) {
-      face.textContent = mood;
+      Husky.setMood(face, mood);
+      Husky.setMood(labPup, mood);
       face.classList.remove("pop"); void face.offsetWidth; face.classList.add("pop");
       lastMood = mood;
     }
@@ -344,10 +398,117 @@
       targets.forEach(([el, to], i) => { el.value = starts[i] + (to - starts[i]) * e; });
       updateLab();
       if (p < 1) requestAnimationFrame(anim);
+      else { labPup.classList.remove("is-cheering"); void labPup.offsetWidth; labPup.classList.add("is-cheering"); }
     };
     requestAnimationFrame(anim);
   });
   updateLab();
+
+  /* ---------- Howling: the big pup + the hero logo ---------- */
+  const bigPup = $("#bigPup");
+  bigPup.addEventListener("click", () => {
+    if (bigPup.classList.contains("is-howling")) return;
+    bigPup.classList.add("is-howling");
+    Husky.setMood(bigPup, "howl");
+    Husky.say(bigPup, "AWOOOOO!", 1900);
+    Husky.howl();
+    setTimeout(() => { bigPup.classList.remove("is-howling"); Husky.setMood(bigPup, "happy"); }, 1900);
+  });
+  const heroLogo = $("#heroLogo");
+  const woofs = ["Woof!", "AWOO!", "Arf arf!", "Splash time!", "Wanna swim?"];
+  let woofI = 0;
+  heroLogo.querySelector("img").addEventListener("click", () => {
+    Husky.say(heroLogo, woofs[woofI++ % woofs.length]);
+    if (woofI % woofs.length === 2) Husky.howl();
+  });
+
+  /* ---------- Husky eyes follow your cursor ---------- */
+  const eyeSets = $$("svg.husky .pupils");
+  let lookX = innerWidth / 2, lookY = innerHeight / 2, lookQueued = false;
+  function updateEyes() {
+    lookQueued = false;
+    eyeSets.forEach(p => {
+      const r = p.ownerSVGElement.getBoundingClientRect();
+      if (r.bottom < 0 || r.top > innerHeight) return;
+      const cx = r.left + r.width / 2, cy = r.top + r.height * 0.57;
+      const dx = lookX - cx, dy = lookY - cy;
+      const d = Math.hypot(dx, dy) || 1;
+      const reach = Math.min(1, d / 300) * 5;
+      p.setAttribute("transform", `translate(${(dx / d) * reach} ${(dy / d) * reach})`);
+    });
+  }
+  if (!reduceMotion) {
+    window.addEventListener("pointermove", e => {
+      lookX = e.clientX; lookY = e.clientY;
+      if (!lookQueued) { lookQueued = true; requestAnimationFrame(updateEyes); }
+    }, { passive: true });
+  }
+
+  /* ---------- Helper husky peeking from the corner ---------- */
+  const helper = $("#helper");
+  let contactInView = false, helperGreeted = false;
+  new IntersectionObserver(([e]) => { contactInView = e.isIntersecting; updateHelper(); }, { threshold: 0.15 }).observe($("#contact"));
+  function updateHelper() {
+    const on = window.scrollY > window.innerHeight * 0.7 && !contactInView;
+    helper.classList.toggle("is-on", on);
+    if (on && !helperGreeted) {
+      helperGreeted = true;
+      setTimeout(() => { helper.classList.add("is-talking"); setTimeout(() => helper.classList.remove("is-talking"), 3500); }, 700);
+    }
+  }
+  window.addEventListener("scroll", updateHelper, { passive: true });
+
+  /* ---------- Scroll progress paw bar ---------- */
+  const progress = $("#progress");
+  const updateProgress = () => {
+    const max = document.documentElement.scrollHeight - innerHeight;
+    progress.style.width = (max > 0 ? (scrollY / max) * 100 : 0) + "%";
+  };
+  window.addEventListener("scroll", updateProgress, { passive: true });
+  updateProgress();
+
+  /* ---------- Paw-print trail behind the mouse ---------- */
+  const NS = "http://www.w3.org/2000/svg";
+  function pawEl(cls) {
+    const s = document.createElementNS(NS, "svg");
+    s.setAttribute("class", cls);
+    s.setAttribute("aria-hidden", "true");
+    const u = document.createElementNS(NS, "use");
+    u.setAttribute("href", "#paw");
+    s.appendChild(u);
+    return s;
+  }
+  if (!reduceMotion && matchMedia("(hover: hover)").matches) {
+    let px = null, py = null, side = 1;
+    window.addEventListener("pointermove", e => {
+      if (e.pointerType !== "mouse") return;
+      if (e.target.closest(".hero, input, textarea, .lab__controls")) { px = null; return; }
+      if (px === null) { px = e.clientX; py = e.clientY; return; }
+      const dx = e.clientX - px, dy = e.clientY - py, d = Math.hypot(dx, dy);
+      if (d < 46) return;
+      const ang = Math.atan2(dy, dx) * 180 / Math.PI + 90;
+      side *= -1;
+      const paw = pawEl("trail-paw");
+      paw.style.left = e.clientX + (-dy / d) * 9 * side + "px";
+      paw.style.top = e.clientY + (dx / d) * 9 * side + "px";
+      paw.style.transform = `translate(-50%, -50%) rotate(${ang}deg)`;
+      document.body.appendChild(paw);
+      setTimeout(() => paw.remove(), 1400);
+      px = e.clientX; py = e.clientY;
+    }, { passive: true });
+  }
+
+  /* ---------- Paw prints walking across the "Why Huskies" section ---------- */
+  const walk = $(".paw-walk");
+  for (let i = 0; i < 18; i++) {
+    const p = pawEl("");
+    const x = 3 + i * 5.5;
+    p.style.left = x + "%";
+    p.style.top = `calc(${12 + Math.sin(i / 2.5) * 4}% + ${i % 2 ? 14 : -14}px)`;
+    p.style.transform = "rotate(90deg)";
+    p.style.animationDelay = i * 0.28 + "s";
+    walk.appendChild(p);
+  }
 
   /* ---------- Quote form ---------- */
   // NOTE: this form doesn't send anywhere yet. Hook it up to a service like

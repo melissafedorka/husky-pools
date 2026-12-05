@@ -14,6 +14,19 @@
 </head>
 <body>
 
+  <!-- Paw sprite, reused everywhere with <use href="#paw"> -->
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <symbol id="paw" viewBox="0 0 64 64">
+      <ellipse cx="32" cy="43" rx="14" ry="12" />
+      <ellipse cx="13" cy="27" rx="6" ry="8" transform="rotate(-20 13 27)" />
+      <ellipse cx="24" cy="15" rx="6" ry="8" transform="rotate(-6 24 15)" />
+      <ellipse cx="40" cy="15" rx="6" ry="8" transform="rotate(6 40 15)" />
+      <ellipse cx="51" cy="27" rx="6" ry="8" transform="rotate(20 51 27)" />
+    </symbol>
+  </svg>
+
+  <div class="progress" aria-hidden="true"><div class="progress__bar" id="progress"><svg class="progress__paw"><use href="#paw" /></svg></div></div>
+
   <!-- ============ NAV ============ -->
   <header class="nav" id="nav">
     <a href="#top" class="nav__brand" aria-label="Husky Pools home">
@@ -25,6 +38,7 @@
     </button>
     <nav class="nav__links" id="navLinks">
       <a href="#services">Services</a>
+      <a href="#why">Why Huskies?</a>
       <a href="#lab">Pool Lab</a>
       <a href="#how">How It Works</a>
       <a href="#faq">FAQ</a>
@@ -36,6 +50,12 @@
   <section class="hero" id="top">
     <canvas class="hero__water" id="water"></canvas>
     <div class="hero__bubbles" id="bubbles" aria-hidden="true"></div>
+    <div class="swimmer" id="swimmer" aria-hidden="true">
+      <div class="swimmer__bob" data-husky="grey"></div>
+      <span class="swimmer__paw swimmer__paw--l"></span>
+      <span class="swimmer__paw swimmer__paw--r"></span>
+      <span class="swimmer__waterline"></span>
+    </div>
 
     <div class="hero__inner">
       <div class="hero__text">
@@ -52,10 +72,11 @@
           <a href="#contact" class="btn btn--orange magnetic">Get a Free Quote</a>
           <a href="#services" class="btn btn--ghost magnetic">See Our Services</a>
         </div>
-        <p class="hero__hint"><span class="hint-dot"></span> Move your mouse or tap the water</p>
+        <p class="hero__hint"><span class="hint-dot"></span> Move your mouse or tap the water. The pup will paddle after it!</p>
       </div>
 
-      <div class="hero__logo">
+      <div class="hero__logo" id="heroLogo">
+        <span class="say" aria-live="polite"></span>
         <div class="ring ring--1"></div>
         <div class="ring ring--2"></div>
         <div class="ring ring--3"></div>
@@ -96,25 +117,19 @@
       </div>
 
       <div class="services">
-        <!-- EDIT SERVICES HERE: each .card has a front and a back -->
+        <!-- EDIT SERVICES HERE: each card has a front and a back -->
         <button class="card reveal" style="--d:0">
           <div class="card__inner">
             <div class="card__front">
-              <div class="card__icon">
-                <svg viewBox="0 0 48 48"><path d="M6 30c4 0 4 3 8 3s4-3 8-3 4 3 8 3 4-3 8-3 4 3 4 3" /><path d="M6 38c4 0 4 3 8 3s4-3 8-3 4 3 8 3 4-3 8-3 4 3 4 3" /><path d="M30 6l-8 18M22 24l-4 2 2-6" /></svg>
-              </div>
-              <h3>Weekly Cleaning</h3>
-              <p>Skim, brush, vacuum. Every week, like clockwork.</p>
+              <div class="card__icon"><svg viewBox="0 0 48 48"><path d="M8 42L24 26" /><ellipse cx="32" cy="17" rx="11" ry="8" transform="rotate(-45 32 17)" /><path d="M26 14l10 10M30 10l10 10" /></svg></div>
+              <h3>Skim the Surface</h3>
+              <p>Leaves, bugs and floaties, gone.</p>
               <span class="card__flip">Details →</span>
             </div>
             <div class="card__back">
-              <h3>Weekly Cleaning</h3>
-              <ul>
-                <li>Skim leaves &amp; debris</li>
-                <li>Brush walls, steps &amp; tile</li>
-                <li>Vacuum the floor</li>
-                <li>Empty skimmer &amp; pump baskets</li>
-              </ul>
+              <h3>Skim the Surface</h3>
+              <p>We net everything floating on top, so your pool looks clean the second you step outside.</p>
+              <svg class="card__paw" aria-hidden="true"><use href="#paw" /></svg>
             </div>
           </div>
         </button>
@@ -122,21 +137,15 @@
         <button class="card reveal" style="--d:1">
           <div class="card__inner">
             <div class="card__front">
-              <div class="card__icon">
-                <svg viewBox="0 0 48 48"><path d="M18 6h12M20 6v12L9 38a4 4 0 0 0 3.5 6h23a4 4 0 0 0 3.5-6L28 18V6" /><path d="M14 30h20" /><circle cx="22" cy="36" r="1.5" /><circle cx="28" cy="34" r="1" /></svg>
-              </div>
-              <h3>Chemical Balancing</h3>
-              <p>Crystal-clear water that's gentle on eyes and skin.</p>
+              <div class="card__icon"><svg viewBox="0 0 48 48"><path d="M6 42L20 28" /><path d="M18 22l8 8 14-14-8-8z" /><path d="M22 34l-2 4M28 36l-1 4M34 34l1 4" /></svg></div>
+              <h3>Brush Walls &amp; Tile Line</h3>
+              <p>Scrub away grime before it sticks.</p>
               <span class="card__flip">Details →</span>
             </div>
             <div class="card__back">
-              <h3>Chemical Balancing</h3>
-              <ul>
-                <li>Test pH, chlorine &amp; alkalinity</li>
-                <li>Adjust levels on the spot</li>
-                <li>Shock treatments as needed</li>
-                <li>Readings logged every visit</li>
-              </ul>
+              <h3>Brush Walls &amp; Tile Line</h3>
+              <p>We brush the walls, steps and that crusty ring at the waterline so algae and buildup can't get a foothold.</p>
+              <svg class="card__paw" aria-hidden="true"><use href="#paw" /></svg>
             </div>
           </div>
         </button>
@@ -144,21 +153,15 @@
         <button class="card reveal" style="--d:2">
           <div class="card__inner">
             <div class="card__front">
-              <div class="card__icon">
-                <svg viewBox="0 0 48 48"><circle cx="24" cy="24" r="8" /><path d="M24 4v6M24 38v6M4 24h6M38 24h6M10 10l4 4M34 34l4 4M10 38l4-4M34 14l4-4" /></svg>
-              </div>
-              <h3>Openings &amp; Closings</h3>
-              <p>Summer-ready in spring. Winter-proof in fall.</p>
+              <div class="card__icon"><svg viewBox="0 0 48 48"><rect x="6" y="32" width="22" height="9" rx="3" /><path d="M17 32V22a9 9 0 0 1 9-9h16" /><circle cx="11" cy="44" r="1.5" /><circle cx="23" cy="44" r="1.5" /></svg></div>
+              <h3>Vacuum</h3>
+              <p>A spotless pool floor.</p>
               <span class="card__flip">Details →</span>
             </div>
             <div class="card__back">
-              <h3>Openings &amp; Closings</h3>
-              <ul>
-                <li>Cover removal &amp; storage</li>
-                <li>Equipment start-up &amp; check</li>
-                <li>Winterizing lines</li>
-                <li>Closing chemicals &amp; cover install</li>
-              </ul>
+              <h3>Vacuum</h3>
+              <p>Dirt, sand and gunk that sinks to the bottom gets vacuumed up, so the floor looks brand new.</p>
+              <svg class="card__paw" aria-hidden="true"><use href="#paw" /></svg>
             </div>
           </div>
         </button>
@@ -166,68 +169,122 @@
         <button class="card reveal" style="--d:3">
           <div class="card__inner">
             <div class="card__front">
-              <div class="card__icon">
-                <svg viewBox="0 0 48 48"><path d="M30 8a9 9 0 0 0-11 11L7 31a4 4 0 0 0 6 6l12-12a9 9 0 0 0 11-11l-6 6-5-1-1-5z" /></svg>
-              </div>
-              <h3>Equipment Repair</h3>
-              <p>Pumps, filters and heaters, fixed fast.</p>
+              <div class="card__icon"><svg viewBox="0 0 48 48"><path d="M8 18h32l-4 22H12z" /><path d="M8 18l6-8h20l6 8" /><path d="M18 25v9M24 25v9M30 25v9" /></svg></div>
+              <h3>Empty Baskets</h3>
+              <p>Skimmer & pump baskets, cleared.</p>
               <span class="card__flip">Details →</span>
             </div>
             <div class="card__back">
-              <h3>Equipment Repair</h3>
-              <ul>
-                <li>Pump &amp; motor diagnostics</li>
-                <li>Filter cleaning &amp; replacement</li>
-                <li>Heater troubleshooting</li>
-                <li>Leak detection</li>
-              </ul>
+              <h3>Empty Baskets</h3>
+              <p>Full baskets choke your pump. We empty them so water keeps flowing and your equipment isn't overworked.</p>
+              <svg class="card__paw" aria-hidden="true"><use href="#paw" /></svg>
             </div>
           </div>
         </button>
 
-        <button class="card reveal" style="--d:4">
+        <button class="card reveal" style="--d:0">
           <div class="card__inner">
             <div class="card__front">
-              <div class="card__icon">
-                <svg viewBox="0 0 48 48"><path d="M8 34c6-14 26-14 32 0" /><path d="M24 34V14M18 18l6-6 6 6" /><circle cx="14" cy="40" r="2" /><circle cx="34" cy="40" r="2" /></svg>
-              </div>
-              <h3>Green-to-Clean</h3>
-              <p>Swamp to sparkling. We'll rescue it.</p>
+              <div class="card__icon"><svg viewBox="0 0 48 48"><ellipse cx="24" cy="10" rx="12" ry="4" /><path d="M12 10v28c0 2.2 5.4 4 12 4s12-1.8 12-4V10" /><path d="M18 17v19M24 18v20M30 17v19" /></svg></div>
+              <h3>Filter Cleans</h3>
+              <p>Clean filter, clear water.</p>
               <span class="card__flip">Details →</span>
             </div>
             <div class="card__back">
-              <h3>Green-to-Clean</h3>
-              <ul>
-                <li>Algae treatment &amp; shock</li>
-                <li>Heavy debris removal</li>
-                <li>Filter deep clean</li>
-                <li>Follow-up visits until clear</li>
-              </ul>
+              <h3>Filter Cleans</h3>
+              <p>A clogged filter can't do its job. We clean it out so it can catch the fine stuff and keep the water sparkling.</p>
+              <svg class="card__paw" aria-hidden="true"><use href="#paw" /></svg>
             </div>
           </div>
         </button>
 
-        <button class="card reveal" style="--d:5">
+        <button class="card reveal" style="--d:1">
           <div class="card__inner">
             <div class="card__front">
-              <div class="card__icon">
-                <svg viewBox="0 0 48 48"><rect x="8" y="10" width="32" height="30" rx="4" /><path d="M8 18h32M16 6v8M32 6v8" /><path d="M17 29l5 5 9-10" /></svg>
-              </div>
-              <h3>One-Time Visits</h3>
-              <p>Party this weekend? We'll get it guest-ready.</p>
+              <div class="card__icon"><svg viewBox="0 0 48 48"><path d="M18 6h12M20 6v12L9 38a4 4 0 0 0 3.5 6h23a4 4 0 0 0 3.5-6L28 18V6" /><path d="M14 30h20" /><circle cx="22" cy="36" r="1.5" /><circle cx="28" cy="34" r="1" /></svg></div>
+              <h3>Test &amp; Add Chemicals</h3>
+              <p>Balanced, safe, comfy water.</p>
               <span class="card__flip">Details →</span>
             </div>
             <div class="card__back">
-              <h3>One-Time Visits</h3>
-              <ul>
-                <li>Pre-party deep clean</li>
-                <li>Vacation coverage</li>
-                <li>Move-in / home-sale prep</li>
-                <li>Water testing check-ups</li>
-              </ul>
+              <h3>Test &amp; Add Chemicals</h3>
+              <p>We test your water and add exactly what it needs, so it's clear, safe and easy on eyes and skin.</p>
+              <svg class="card__paw" aria-hidden="true"><use href="#paw" /></svg>
             </div>
           </div>
         </button>
+
+        <button class="card reveal" style="--d:2">
+          <div class="card__inner">
+            <div class="card__front">
+              <div class="card__icon"><svg viewBox="0 0 48 48"><path d="M14 30a8 8 0 0 1 1-16 11 11 0 0 1 21 3 7 7 0 0 1-1 13" /><path d="M25 24l-5 9h7l-5 9" /></svg></div>
+              <h3>Storm Clean-Ups</h3>
+              <p>After the storm, we bring the calm.</p>
+              <span class="card__flip">Details →</span>
+            </div>
+            <div class="card__back">
+              <h3>Storm Clean-Ups</h3>
+              <p>Branches, leaves and muck blown in? We'll dig your pool out and get it back to swim-ready.</p>
+              <svg class="card__paw" aria-hidden="true"><use href="#paw" /></svg>
+            </div>
+          </div>
+        </button>
+
+        <button class="card reveal" style="--d:3">
+          <div class="card__inner">
+            <div class="card__front">
+              <div class="card__icon"><svg viewBox="0 0 48 48"><path d="M24 5l4 13 13 4-13 4-4 13-4-13-13-4 13-4z" /><path d="M39 33l1.5 4 4 1.5-4 1.5L39 44l-1.5-4-4-1.5 4-1.5z" /></svg></div>
+              <h3>Green to Clean</h3>
+              <p>Swamp to sparkling.</p>
+              <span class="card__flip">Details →</span>
+            </div>
+            <div class="card__back">
+              <h3>Green to Clean</h3>
+              <p>Pool turned green? We'll knock out the algae and bring it back to crystal-clear blue.</p>
+              <svg class="card__paw" aria-hidden="true"><use href="#paw" /></svg>
+            </div>
+          </div>
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ WHY HUSKIES ============ -->
+  <section class="section husky-way" id="why">
+    <div class="paw-walk" aria-hidden="true"></div>
+    <div class="container husky-way__grid">
+      <div class="bigpup-wrap reveal">
+        <button class="bigpup" id="bigPup" aria-label="Click the husky to make it howl">
+          <span class="say"></span>
+          <span class="bigpup__head" data-husky="grey"></span>
+        </button>
+        <p class="bigpup__hint">Psst… click the pup 🐾</p>
+      </div>
+
+      <div class="husky-way__text">
+        <div class="reveal">
+          <p class="eyebrow">Why huskies?</p>
+          <h2>We work like <span class="hl">huskies</span></h2>
+          <p class="section__sub husky-way__sub">Huskies were bred to pull sleds for miles through snow and ice without quitting. We bring that same energy to your backyard.</p>
+        </div>
+        <ul class="traits">
+          <li class="trait reveal" style="--d:0">
+            <span class="trait__icon"><svg><use href="#paw" /></svg></span>
+            <div><h3>Built for hard work</h3><p>Sled dogs don't skip a run, and we don't skip a visit. Rain, heat or pollen season, we show up.</p></div>
+          </li>
+          <li class="trait reveal" style="--d:1">
+            <span class="trait__icon"><svg><use href="#paw" /></svg></span>
+            <div><h3>Part of the pack</h3><p>Huskies look after their pack. Once your pool is with us, you're part of ours.</p></div>
+          </li>
+          <li class="trait reveal" style="--d:2">
+            <span class="trait__icon"><svg><use href="#paw" /></svg></span>
+            <div><h3>Double coat, double check</h3><p>Huskies have two layers of fur. We give your water two rounds of testing before we leave.</p></div>
+          </li>
+          <li class="trait reveal" style="--d:3">
+            <span class="trait__icon"><svg><use href="#paw" /></svg></span>
+            <div><h3>Always happy to see you</h3><p>Friendly, easy to reach, and tail-waggingly glad to help.</p></div>
+          </li>
+        </ul>
       </div>
     </div>
   </section>
@@ -258,11 +315,12 @@
               <div class="lab__caustics"></div>
               <div class="lab__algae" id="labAlgae"></div>
               <div class="lab__float"></div>
+              <div class="lab__pup" id="labPup" data-husky="brown"></div>
             </div>
             <div class="lab__ladder"><span></span><span></span></div>
           </div>
           <div class="lab__status" id="labStatus">
-            <span class="lab__face" id="labFace">😊</span>
+            <span class="lab__face" id="labFace" data-husky="brown"></span>
             <div>
               <strong id="labTitle">Perfect!</strong>
               <p id="labMsg">Clear, comfy and ready to swim.</p>
@@ -340,7 +398,7 @@
         </details>
         <details class="reveal">
           <summary>My pool is green. Is it too late?</summary>
-          <p>Almost never! Our Green-to-Clean service is made for exactly this. Depending on how far gone it is, it can take a few visits, but we'll get it sparkling.</p>
+          <p>Almost never! Our Green to Clean service is made for exactly this. Depending on how far gone it is, it can take a few visits, but we'll get it sparkling.</p>
         </details>
         <details class="reveal">
           <summary>Do you bring the chemicals?</summary>
@@ -379,12 +437,12 @@
         <label class="field"><input type="email" name="email" required placeholder=" " /><span>Email</span></label>
         <fieldset class="chips">
           <legend>What do you need?</legend>
-          <label><input type="checkbox" name="service" value="Weekly Cleaning" /><span>Weekly Cleaning</span></label>
-          <label><input type="checkbox" name="service" value="Chemical Balancing" /><span>Chemicals</span></label>
-          <label><input type="checkbox" name="service" value="Opening / Closing" /><span>Opening / Closing</span></label>
-          <label><input type="checkbox" name="service" value="Repair" /><span>Repair</span></label>
-          <label><input type="checkbox" name="service" value="Green-to-Clean" /><span>Green-to-Clean</span></label>
-          <label><input type="checkbox" name="service" value="One-Time Visit" /><span>One-Time Visit</span></label>
+          <label><input type="checkbox" name="service" value="Regular Cleaning" /><span>Regular Cleaning</span></label>
+          <label><input type="checkbox" name="service" value="Test &amp; Add Chemicals" /><span>Test &amp; Add Chemicals</span></label>
+          <label><input type="checkbox" name="service" value="Filter Clean" /><span>Filter Clean</span></label>
+          <label><input type="checkbox" name="service" value="Storm Clean-Up" /><span>Storm Clean-Up</span></label>
+          <label><input type="checkbox" name="service" value="Green to Clean" /><span>Green to Clean</span></label>
+          <label><input type="checkbox" name="service" value="Not sure yet" /><span>Not sure yet</span></label>
         </fieldset>
         <label class="field"><textarea name="message" rows="3" placeholder=" "></textarea><span>Tell us about your pool</span></label>
         <button type="submit" class="btn btn--orange btn--block magnetic" id="submitBtn">
@@ -407,6 +465,13 @@
     </div>
   </footer>
 
+  <!-- Helper husky peeking from the corner -->
+  <a href="#contact" class="helper" id="helper" aria-label="Get a free quote">
+    <span class="helper__bubble">Need a quote? <b>Woof!</b></span>
+    <span class="helper__pup" data-husky="grey"></span>
+  </a>
+
+  <script src="husky.js"></script>
   <script src="script.js"></script>
 </body>
 </html>
