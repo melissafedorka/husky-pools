@@ -12,7 +12,26 @@
   <link href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="styles.css" />
 </head>
-<body>
+<body class="is-loading">
+
+  <!-- ============ LOADER ============ -->
+  <div class="loader" id="loader" role="status" aria-live="polite">
+    <div class="loader__water" id="loaderWater">
+      <svg class="loader__wave loader__wave--back" viewBox="0 0 1200 60" preserveAspectRatio="none" aria-hidden="true">
+        <path d="M0 30 Q 75 0 150 30 T 300 30 T 450 30 T 600 30 T 750 30 T 900 30 T 1050 30 T 1200 30 V60 H0Z" />
+      </svg>
+      <svg class="loader__wave" viewBox="0 0 1200 60" preserveAspectRatio="none" aria-hidden="true">
+        <path d="M0 30 Q 75 60 150 30 T 300 30 T 450 30 T 600 30 T 750 30 T 900 30 T 1050 30 T 1200 30 V60 H0Z" />
+      </svg>
+      <div class="loader__fill"></div>
+    </div>
+
+    <img class="loader__husky" src="assets/husky-hose.png" alt="" width="711" height="575" />
+
+    <div class="loader__center">
+      <p class="loader__text">Filling the pool… <span id="loaderPct">0%</span></p>
+    </div>
+  </div>
 
   <!-- ============ NAV ============ -->
   <header class="nav" id="nav">
@@ -25,6 +44,7 @@
     </button>
     <nav class="nav__links" id="navLinks">
       <a href="#services">Services</a>
+      <a href="#seasons">Pool Year</a>
       <a href="#lab">Pool Lab</a>
       <a href="#how">How It Works</a>
       <a href="#faq">FAQ</a>
@@ -36,6 +56,12 @@
   <section class="hero" id="top">
     <canvas class="hero__water" id="water"></canvas>
     <div class="hero__bubbles" id="bubbles" aria-hidden="true"></div>
+
+    <div class="hero__floaties" aria-hidden="true">
+      <img class="floatie floatie--ring" src="assets/float-ring.png" alt="" width="377" height="357" />
+      <img class="floatie floatie--ball" src="assets/float-ball.png" alt="" width="317" height="315" />
+      <img class="floatie floatie--mat" src="assets/float-mat.png" alt="" width="326" height="373" />
+    </div>
 
     <div class="hero__inner">
       <div class="hero__text">
@@ -242,6 +268,88 @@
     </div>
   </section>
 
+  <!-- ============ POOL YEAR ============ -->
+  <section class="section" id="seasons">
+    <div class="container">
+      <div class="section__head reveal">
+        <p class="eyebrow">Know your pool</p>
+        <h2>The Arkansas <span class="hl">Pool Year</span></h2>
+        <p class="section__sub">Hot summers, leafy falls and the occasional freeze. Pick a season to see what your pool needs and what we do.</p>
+      </div>
+
+      <div class="seasons reveal">
+        <div class="seasons__tabs" role="tablist" aria-label="Pool seasons">
+          <button role="tab" id="tab-spring" aria-controls="panel-spring" aria-selected="true" class="season-tab is-active"><span>🌱</span> Spring</button>
+          <button role="tab" id="tab-summer" aria-controls="panel-summer" aria-selected="false" class="season-tab"><span>☀️</span> Summer</button>
+          <button role="tab" id="tab-fall" aria-controls="panel-fall" aria-selected="false" class="season-tab"><span>🍂</span> Fall</button>
+          <button role="tab" id="tab-winter" aria-controls="panel-winter" aria-selected="false" class="season-tab"><span>❄️</span> Winter</button>
+        </div>
+
+        <div class="seasons__panels">
+          <article class="season-panel is-active" id="panel-spring" role="tabpanel" aria-labelledby="tab-spring">
+            <div class="season-panel__body">
+              <p class="season-panel__tag">Mar – May · Opening season</p>
+              <h3>Wake the pool up</h3>
+              <ul class="checklist">
+                <li>Remove the cover and clear off the winter leftovers</li>
+                <li>Refill to the right level and restart the pump &amp; filter</li>
+                <li>Test and balance pH, chlorine and alkalinity</li>
+                <li>Shock the water and brush the walls and floor</li>
+              </ul>
+              <p class="season-panel__tip"><strong>Husky tip:</strong> a pool that sat all winter turns green fast once it warms up. Book your opening early so it's clear by the first warm weekend.</p>
+            </div>
+            <img class="season-panel__art" src="assets/husky-grey.png" alt="" width="384" height="631" loading="lazy" />
+          </article>
+
+          <article class="season-panel" id="panel-summer" role="tabpanel" aria-labelledby="tab-summer" hidden>
+            <div class="season-panel__body">
+              <p class="season-panel__tag">Jun – Aug · Peak swim season</p>
+              <h3>Beat the heat (and the algae)</h3>
+              <ul class="checklist">
+                <li>Weekly skimming, brushing and vacuuming</li>
+                <li>Chlorine kept in the 1–3 ppm sweet spot</li>
+                <li>Filter and skimmer baskets emptied every visit</li>
+                <li>Water level and equipment checked, so a small problem never becomes a big one</li>
+              </ul>
+              <p class="season-panel__tip"><strong>Husky tip:</strong> heat and sunshine burn through chlorine fast, and lots of swimmers make it worse. This is when a weekly visit pays off.</p>
+            </div>
+            <img class="season-panel__art" src="assets/float-ring.png" alt="" width="377" height="357" loading="lazy" />
+          </article>
+
+          <article class="season-panel" id="panel-fall" role="tabpanel" aria-labelledby="tab-fall" hidden>
+            <div class="season-panel__body">
+              <p class="season-panel__tag">Sep – Nov · Leaf season &amp; closing</p>
+              <h3>Keep the leaves out, then tuck it in</h3>
+              <ul class="checklist">
+                <li>Extra skimming while the leaves are falling</li>
+                <li>Balance the water so it stays healthy while the pool rests</li>
+                <li>Lower the water level, clear the lines and add winter chemicals</li>
+                <li>Cover it up snug</li>
+              </ul>
+              <p class="season-panel__tip"><strong>Husky tip:</strong> leaves left in the water stain the pool and feed algae. Closing it right means an easier, cheaper opening next spring.</p>
+            </div>
+            <img class="season-panel__art" src="assets/pool-net.png" alt="" width="346" height="328" loading="lazy" />
+          </article>
+
+          <article class="season-panel" id="panel-winter" role="tabpanel" aria-labelledby="tab-winter" hidden>
+            <div class="season-panel__body">
+              <p class="season-panel__tag">Dec – Feb · Rest &amp; recharge</p>
+              <h3>Let the pool sleep (with one eye open)</h3>
+              <ul class="checklist">
+                <li>Keep leaves, snow and rain water from piling up on the cover</li>
+                <li>Check the water level now and then, and don't drain it</li>
+                <li>Keep an eye on equipment during hard freezes</li>
+                <li>Book your spring opening before the rush</li>
+              </ul>
+              <p class="season-panel__tip"><strong>Husky tip:</strong> you don't need to do much in winter, but a quick check after a big storm can save you from a pricey surprise.</p>
+            </div>
+            <img class="season-panel__art" src="assets/husky-brown.png" alt="" width="415" height="623" loading="lazy" />
+          </article>
+        </div>
+      </div>
+    </div>
+  </section>
+
   <!-- ============ POOL LAB ============ -->
   <section class="section section--tint" id="lab">
     <div class="container">
@@ -367,7 +475,7 @@
           <!-- EDIT: replace with real contact details -->
           <li><span>📞</span> <a href="tel:+15555555555">(555) 555-5555</a></li>
           <li><span>✉️</span> <a href="mailto:hello@huskypools.com">hello@huskypools.com</a></li>
-          <li><span>📍</span> Serving [Your Town] &amp; nearby areas</li>
+          <li><span>📍</span> Serving Little Rock &amp; nearby areas</li>
         </ul>
       </div>
 
@@ -406,6 +514,12 @@
       <a href="#top" class="footer__top">Back to top ↑</a>
     </div>
   </footer>
+
+  <!-- Sticky mobile call / quote bar -->
+  <div class="mobilebar" id="mobileBar">
+    <a href="tel:+15555555555" class="mobilebar__call">📞 Call</a>
+    <a href="#contact" class="mobilebar__quote">Get a free quote</a>
+  </div>
 
   <script src="script.js"></script>
 </body>

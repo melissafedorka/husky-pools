@@ -2,9 +2,75 @@
    Husky Pools — interactions
    ========================================================= */
 (() => {
+  /* ---------- Loading screen ---------- */
+  const loader = document.getElementById("loader");
+  const loaderWater = document.getElementById("loaderWater");
+  const pctEl = document.getElementById("loaderPct");
+  let level = 0, loaded = false, hidden = false;
+  const MIN_MS = 4000; // the pool takes a moment to fill
+  const started = performance.now();
+  const setLevel = p => {
+    level = p;
+    loaderWater.style.transform = `translateY(${100 - p}%)`;
+    pctEl.textContent = Math.round(p) + "%";
+  };
+  const hideLoader = () => {
+    if (hidden || !loader) return;
+    hidden = true;
+    loader.classList.add("is-done");
+    document.body.classList.remove("is-loading");
+    setTimeout(() => loader.remove(), 700);
+  };
+  const tick = () => {
+    if (hidden) return;
+    const t = performance.now() - started;
+    // ease toward 90% while loading; finish to 100% once loaded + min time elapsed
+    const target = loaded && t >= MIN_MS ? 100 : Math.min(90, (t / MIN_MS) * 90);
+    const next = level + (target - level) * 0.08;
+    if (target === 100 && next > 99.5) { setLevel(100); setTimeout(hideLoader, 500); return; }
+    setLevel(next);
+    requestAnimationFrame(tick);
+  };
+  const markLoaded = () => { loaded = true; };
+  if (document.readyState === "complete") markLoaded();
+  else window.addEventListener("load", markLoaded);
+  setTimeout(() => { loaded = true; }, 6000); // safety net
+  requestAnimationFrame(tick);
+
   const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   const $ = (s, el = document) => el.querySelector(s);
   const $$ = (s, el = document) => [...el.querySelectorAll(s)];
+
+  /* ---------- Sticky mobile bar: show after the hero, hide at the contact form ---------- */
+  const mobileBar = document.getElementById("mobileBar");
+  if (mobileBar) {
+    let pastHero = false, atContact = false;
+    const sync = () => mobileBar.classList.toggle("is-visible", pastHero && !atContact);
+    const heroEl = document.getElementById("top"), contactEl = document.getElementById("contact");
+    if (heroEl) new IntersectionObserver(([e]) => { pastHero = !e.isIntersecting; sync(); }).observe(heroEl);
+    if (contactEl) new IntersectionObserver(([e]) => { atContact = e.isIntersecting; sync(); }).observe(contactEl);
+  }
+
+  /* ---------- Pool year tabs ---------- */
+  const seasonTabs = $$(".season-tab");
+  const showSeason = tab => {
+    seasonTabs.forEach(t => {
+      const on = t === tab;
+      t.classList.toggle("is-active", on);
+      t.setAttribute("aria-selected", on);
+      t.tabIndex = on ? 0 : -1;
+      const p = document.getElementById(t.getAttribute("aria-controls"));
+      p.hidden = !on; p.classList.toggle("is-active", on);
+    });
+  };
+  seasonTabs.forEach((t, i) => {
+    t.addEventListener("click", () => showSeason(t));
+    t.addEventListener("keydown", e => {
+      if (e.key !== "ArrowRight" && e.key !== "ArrowLeft") return;
+      const n = seasonTabs[(i + (e.key === "ArrowRight" ? 1 : -1) + seasonTabs.length) % seasonTabs.length];
+      n.focus(); showSeason(n);
+    });
+  });
 
   /* ---------- Nav ---------- */
   const nav = $("#nav");
@@ -61,7 +127,7 @@
   /* ---------- Hero water ripple simulation ---------- */
   const canvas = $("#water");
   const ctx = canvas.getContext("2d");
-  const SCALE = 4;                 // simulate at 1/4 resolution, CSS scales it up smoothly
+  const SCALE = 3;                 // simulate at 1/3 resolution, CSS scales it up smoothly
   let W, H, cur, prev, img, baseR, baseG, baseB;
   let t = 0;
 
@@ -77,9 +143,10 @@
     baseR = new Float32Array(H); baseG = new Float32Array(H); baseB = new Float32Array(H);
     for (let y = 0; y < H; y++) {
       const k = y / H;
-      baseR[y] = 76 + (10 - 76) * k;
-      baseG[y] = 198 + (99 - 198) * k;
-      baseB[y] = 255 + (176 - 255) * k;
+      // light blue -> brand blue (#12a4ec) -> brand deep blue (#0a63b0)
+      const k2 = k < 0.45 ? k / 0.45 : (k - 0.45) / 0.55;
+      const [r0, g0, b0, r1, g1, b1] = k < 0.45 ? [111, 211, 255, 18, 164, 236] : [18, 164, 236, 10, 99, 176];
+      baseR[y] = r0 + (r1 - r0) * k2; baseG[y] = g0 + (g1 - g0) * k2; baseB[y] = b0 + (b1 - b0) * k2;
     }
   }
 
@@ -106,6 +173,9 @@
     const tmp = prev; prev = cur; cur = tmp;
   }
 
+  // Cartoon-style water: flat brand-blue gradient with crisp white ripple highlights,
+  // deeper-blue troughs and a few squiggly "toon" light lines instead of photoreal shimmer.
+  const sstep = (a, b, x) => { const k = Math.min(1, Math.max(0, (x - a) / (b - a))); return k * k * (3 - 2 * k); };
   function renderWater() {
     const d = img.data;
     const tt = t * 0.02;
@@ -114,14 +184,17 @@
         const i = y * W + x;
         const sx = x > 0 && x < W - 1 ? cur[i - 1] - cur[i + 1] : 0;
         const sy = y > 0 && y < H - 1 ? cur[i - W] - cur[i + W] : 0;
-        // Soft animated caustic shimmer
-        const c = Math.sin(x * 0.11 + tt) + Math.sin(y * 0.13 - tt * 1.3) + Math.sin((x + y) * 0.07 + tt * 0.7);
-        const caustic = c > 1.6 ? (c - 1.6) * 40 : 0;
-        const light = (sx + sy) * 1.6 + caustic;
+        const l = (sx + sy) * 1.6;
+        const c = Math.sin(x * 0.16 + tt) + Math.sin(y * 0.19 - tt * 1.3) + Math.sin((x + y) * 0.1 + tt * 0.7);
+        const squiggle = sstep(2.0, 2.08, c) * (1 - sstep(2.28, 2.36, c)) * 0.3;
+        const hi = Math.max(sstep(9, 12, l) * 0.8, sstep(3, 4.5, l) * 0.22, squiggle);
+        const lo = sstep(-9, -12, l) * 0.3;
         const o = i * 4;
-        d[o]     = baseR[y] + light;
-        d[o + 1] = baseG[y] + light;
-        d[o + 2] = baseB[y] + light * 0.6;
+        let r = baseR[y], g = baseG[y], b = baseB[y];
+        r += (10 - r) * lo; g += (99 - g) * lo; b += (176 - b) * lo;      // trough -> brand deep blue
+        d[o]     = r + (255 - r) * hi;
+        d[o + 1] = g + (255 - g) * hi;
+        d[o + 2] = b + (255 - b) * hi;
         d[o + 3] = 255;
       }
     }

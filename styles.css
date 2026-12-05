@@ -138,7 +138,7 @@ h3 { font-size: 1.4rem; color: var(--navy); }
   position: relative; min-height: 100vh; min-height: 100svh;
   display: flex; align-items: center;
   color: #fff; overflow: hidden;
-  background: linear-gradient(180deg, #4cc6ff 0%, var(--blue) 45%, var(--blue-deep) 100%);
+  background: linear-gradient(180deg, var(--blue-light) 0%, var(--blue) 45%, var(--blue-deep) 100%);
   padding: 110px 0 140px;
   touch-action: pan-y;
 }
@@ -508,3 +508,91 @@ h3 { font-size: 1.4rem; color: var(--navy); }
   *, *::before, *::after { animation-duration: 0.001ms !important; animation-iteration-count: 1 !important; transition-duration: 0.001ms !important; scroll-behavior: auto !important; }
   .reveal { opacity: 1; transform: none; }
 }
+
+/* ---------- Loading screen ---------- */
+.loader {
+  position: fixed; inset: 0; z-index: 9999; overflow: hidden;
+  background: linear-gradient(180deg, #fff8ee, #eaf7ff);
+  transition: opacity .6s ease, visibility .6s ease;
+}
+.loader.is-done { opacity: 0; visibility: hidden; }
+body.is-loading { overflow: hidden; }
+
+/* rising water (transform is set from script.js) */
+.loader__water { position: absolute; inset: 0; transform: translateY(100%); will-change: transform; }
+.loader__wave { position: absolute; left: 0; top: -39px; width: 200%; height: 40px; fill: var(--blue); animation: loader-wave 2.4s linear infinite; }
+.loader__wave--back { top: -45px; fill: var(--blue-light); opacity: .8; animation-duration: 3.6s; animation-direction: reverse; }
+.loader__fill { position: absolute; inset: 0; background: linear-gradient(180deg, var(--blue), var(--blue-deep)); }
+@keyframes loader-wave { to { transform: translateX(-50%); } }
+
+.loader__husky { position: absolute; left: -2vw; bottom: -2vh; width: clamp(280px, 48vw, 680px); height: auto; z-index: 2; transform-origin: bottom left; animation: loader-bob 1.6s ease-in-out infinite; filter: drop-shadow(0 8px 10px rgba(11,37,69,.25)); }
+@keyframes loader-bob { 50% { transform: translateY(-5px) rotate(-.8deg); } }
+
+.loader__center { position: absolute; inset: 0; display: flex; align-items: flex-start; justify-content: center; padding-top: 14vh; pointer-events: none; }
+.loader__text {
+  margin: 0; padding: 10px 24px; border-radius: 999px; background: rgba(255,255,255,.95); box-shadow: var(--shadow);
+  color: var(--navy); font-family: var(--font-display); font-size: 1.5rem; letter-spacing: .03em;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .loader__wave, .loader__husky { animation: none; }
+}
+
+/* ---------- Pool year (seasons) ---------- */
+.seasons__tabs { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; margin-bottom: 28px; }
+.season-tab {
+  all: unset; box-sizing: border-box; cursor: pointer; font-family: var(--font-display); font-size: 1.25rem;
+  padding: 12px 24px; border-radius: 999px; background: var(--tint); color: var(--navy);
+  border: 3px solid transparent; transition: transform .25s var(--ease-bounce), background .2s, color .2s;
+}
+.season-tab span { display: inline-block; transition: transform .4s var(--ease-bounce); }
+.season-tab:hover { transform: translateY(-3px); }
+.season-tab:hover span { transform: rotate(-15deg) scale(1.2); }
+.season-tab:focus-visible { outline: 4px solid var(--orange); outline-offset: 3px; }
+.season-tab.is-active { background: var(--blue); color: #fff; box-shadow: 0 6px 0 var(--blue-deep); transform: translateY(-3px); }
+.season-panel { display: none; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); gap: 32px; align-items: center;
+  background: #fff; border-radius: var(--radius); box-shadow: var(--shadow-lg); padding: clamp(24px, 4vw, 48px); border: 3px solid var(--tint); }
+.season-panel.is-active { display: grid; animation: season-in .5s var(--ease-bounce); }
+@keyframes season-in { from { opacity: 0; transform: translateY(20px) scale(.98); } }
+.season-panel__tag { margin: 0 0 8px; color: var(--orange-dark); font-weight: 800; text-transform: uppercase; letter-spacing: .08em; font-size: .85rem; }
+.season-panel h3 { font-family: var(--font-display); font-weight: 400; font-size: clamp(1.6rem, 3vw, 2.3rem); margin: 0 0 16px; color: var(--navy); }
+.checklist { list-style: none; padding: 0; margin: 0 0 20px; display: grid; gap: 10px; }
+.checklist li { position: relative; padding-left: 34px; color: var(--ink); font-weight: 600; }
+.checklist li::before { content: "🐾"; position: absolute; left: 0; top: -1px; }
+.season-panel__tip { margin: 0; padding: 14px 18px; border-radius: 16px; background: var(--cream); border-left: 6px solid var(--orange); color: var(--ink); }
+.season-panel__art { width: 100%; max-height: 340px; object-fit: contain; animation: loader-bob 3.2s ease-in-out infinite; filter: drop-shadow(0 12px 14px rgba(11,37,69,.2)); }
+@media (max-width: 760px) { .season-panel.is-active { grid-template-columns: 1fr; } .season-panel__art { max-height: 200px; order: -1; } }
+
+/* ---------- Hero floaties ---------- */
+.hero__floaties { position: absolute; inset: 0; pointer-events: none; z-index: 1; overflow: hidden; }
+.floatie { position: absolute; height: auto; filter: drop-shadow(0 10px 12px rgba(11,37,69,.3)); animation: floatie 5s ease-in-out infinite; }
+.floatie--ring { width: clamp(70px, 9vw, 130px); left: 3%; bottom: 14%; }
+.floatie--ball { width: clamp(50px, 6vw, 90px); right: 5%; top: 20%; animation-delay: -1.5s; animation-duration: 6s; }
+.floatie--mat { width: clamp(50px, 6vw, 90px); right: 40%; bottom: 12%; animation-delay: -3s; transform-origin: center; }
+@keyframes floatie { 0%, 100% { transform: translateY(0) rotate(-6deg); } 50% { transform: translateY(-16px) rotate(6deg); } }
+@media (max-width: 860px) { .floatie--mat { display: none; } .floatie--ring { bottom: 6%; } .floatie--ball { top: 12%; } }
+@media (prefers-reduced-motion: reduce) { .floatie, .season-panel__art { animation: none; } }
+
+/* ---------- Sticky mobile bar ---------- */
+.mobilebar { display: none; }
+@media (max-width: 760px) {
+  .mobilebar {
+    display: flex; gap: 10px; position: fixed; left: 12px; right: 12px; bottom: 12px; z-index: 90;
+    padding: 8px; border-radius: 999px; background: rgba(255,255,255,.95); backdrop-filter: blur(8px);
+    box-shadow: var(--shadow-lg); transform: translateY(140%); transition: transform .4s var(--ease-bounce);
+  }
+  .mobilebar.is-visible { transform: none; }
+  .mobilebar a { text-align: center; text-decoration: none; font-family: var(--font-display); font-size: 1.1rem; padding: 12px 18px; border-radius: 999px; }
+  .mobilebar__call { background: var(--tint); color: var(--navy); flex: 0 0 auto; }
+  .mobilebar__quote { background: var(--orange); color: #fff; flex: 1; }
+  .footer { padding-bottom: 90px; }
+}
+
+/* Hero: cartoon sun-ray stripes drifting through the water */
+.hero__floaties::before {
+  content: ""; position: absolute; inset: -20% -10%;
+  background: repeating-linear-gradient(105deg, transparent 0 90px, rgba(255,255,255,.10) 90px 150px, transparent 150px 260px);
+  animation: rays 14s ease-in-out infinite alternate;
+}
+@keyframes rays { from { transform: translateX(-3%); } to { transform: translateX(3%); } }
+@media (prefers-reduced-motion: reduce) { .hero__floaties::before { animation: none; } }
